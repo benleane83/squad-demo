@@ -1,0 +1,6 @@
+{
+  "universes_allowed": "all",
+  "max_capacity_threshold": 0.8,
+  "overflow_policy": "diegetic_expansion_first",
+  "created_at": "2026-02-27T12:42:06Z"
+}

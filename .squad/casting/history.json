@@ -1,0 +1,11 @@
+{
+  "assignments": [
+    {
+      "assignment_id": "squad-demo-001",
+      "universe": "alien",
+      "created_at": "2026-02-27T12:42:06Z",
+      "agents": ["Ripley", "Dallas", "Kane", "Lambert"],
+      "reason": "4-agent team, sci-fi universe with strong ensemble cast, size_fit=excellent (4/7 capacity)"
+    }
+  ]
+}
