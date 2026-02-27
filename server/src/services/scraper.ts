@@ -14,6 +14,7 @@ export interface ScrapedRelease {
 }
 
 const BASE_URL = 'https://www.metacritic.com';
+const IMAGE_CDN_BASE = 'https://www.metacritic.com/a/img/catalog';
 
 // Metacritic browse pages require the full path:
 //   /browse/{category}/all/all/current-year/new/?page=1
@@ -76,7 +77,135 @@ async function fetchPage(url: string): Promise<string | null> {
   }
 }
 
-function parseReleasesFromHTML(
+// --- NUXT data extraction (primary strategy) ---
+
+/**
+ * Recursively search an object for a key, returning the first match.
+ * NUXT data structure can vary between deploys, so we locate `finder.items`
+ * dynamically rather than hard-coding the path.
+ */
+function findNestedKey(obj: unknown, targetKey: string): unknown | undefined {
+  if (obj === null || obj === undefined || typeof obj !== 'object') return undefined;
+  const record = obj as Record<string, unknown>;
+  if (targetKey in record) return record[targetKey];
+  for (const value of Object.values(record)) {
+    const found = findNestedKey(value, targetKey);
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}
+
+/**
+ * Extract releases from the window.__NUXT__ SSR payload embedded in the HTML.
+ * Returns null if extraction fails so the caller can fall back to HTML parsing.
+ */
+function parseReleasesFromNuxtData(
+  html: string,
+  category: Category,
+): ScrapedRelease[] | null {
+  try {
+    const $ = cheerio.load(html);
+
+    // Find the <script> tag that sets window.__NUXT__
+    let nuxtScript: string | null = null;
+    $('script').each((_, el) => {
+      const content = $(el).text();
+      if (content.includes('window.__NUXT__=')) {
+        nuxtScript = content;
+        return false; // break
+      }
+    });
+
+    if (!nuxtScript) {
+      console.warn('Scraper: No window.__NUXT__ script found in HTML.');
+      return null;
+    }
+
+    // The NUXT payload is a self-executing function:
+    //   window.__NUXT__=(function(a,b,...){...})(...)
+    // Evaluate it by replacing the assignment with a return statement.
+    const evalScript = (nuxtScript as string).replace('window.__NUXT__=', 'return ');
+    const nuxtData = new Function(evalScript)();
+
+    if (!nuxtData || typeof nuxtData !== 'object') {
+      console.warn('Scraper: NUXT data evaluation returned non-object.');
+      return null;
+    }
+
+    // Locate the items array — lives at finder.items in the NUXT payload
+    const finder = findNestedKey(nuxtData, 'finder') as Record<string, unknown> | undefined;
+    const items = finder
+      ? (finder.items as unknown[])
+      : (findNestedKey(nuxtData, 'items') as unknown[] | undefined);
+
+    if (!Array.isArray(items) || items.length === 0) {
+      console.warn('Scraper: No items found in NUXT data.');
+      return null;
+    }
+
+    const releases: ScrapedRelease[] = [];
+
+    for (const raw of items) {
+      try {
+        const item = raw as Record<string, unknown>;
+        const title = item.title as string | undefined;
+        if (!title) continue;
+
+        const slug = item.slug as string | undefined;
+        const metacriticUrl = slug
+          ? `${BASE_URL}/${category}/${slug}/`
+          : `${BASE_URL}/${category}/`;
+
+        const criticScore = item.criticScoreSummary as Record<string, unknown> | undefined;
+        const rawScore = criticScore?.score;
+        const score = typeof rawScore === 'number' ? rawScore : null;
+
+        const releaseDate = typeof item.releaseDate === 'string' ? item.releaseDate : null;
+
+        const image = item.image as Record<string, unknown> | undefined;
+        const bucketPath = image?.bucketPath as string | undefined;
+        const thumbnailUrl = bucketPath ? `${IMAGE_CDN_BASE}${bucketPath}` : null;
+
+        const summary = typeof item.description === 'string' && item.description
+          ? item.description
+          : null;
+
+        const genresRaw = item.genres as Array<Record<string, unknown>> | undefined;
+        const genres = Array.isArray(genresRaw)
+          ? genresRaw.map((g) => g.name as string).filter(Boolean)
+          : [];
+
+        const platformsRaw = item.platforms as Array<Record<string, unknown>> | undefined;
+        const platforms = Array.isArray(platformsRaw)
+          ? platformsRaw.map((p) => p.name as string).filter(Boolean)
+          : [];
+
+        releases.push({
+          title,
+          category,
+          score,
+          releaseDate,
+          metacriticUrl,
+          thumbnailUrl,
+          summary,
+          genres,
+          platforms,
+        });
+      } catch {
+        // Skip individual item errors
+      }
+    }
+
+    return releases.length > 0 ? releases : null;
+  } catch (err) {
+    console.warn('Scraper: NUXT extraction failed, will fall back to HTML parsing.', err);
+    return null;
+  }
+}
+
+// --- HTML card parsing (fallback) ---
+
+function parseReleasesFromHTMLFallback(
   html: string,
   category: Category,
 ): ScrapedRelease[] {
@@ -84,8 +213,6 @@ function parseReleasesFromHTML(
   const $ = cheerio.load(html);
 
   try {
-    // Metacritic uses card-based layouts for browse pages.
-    // Try multiple selectors to be resilient to structure changes.
     const cardSelectors = [
       '.c-finderProductCard',
       '[data-testid="product-card"]',
@@ -173,6 +300,8 @@ function parseReleasesFromHTML(
   return releases;
 }
 
+// --- Shared utilities ---
+
 function normalizeDate(raw: string): string | null {
   try {
     const d = new Date(raw);
@@ -200,8 +329,17 @@ export async function scrapeCategory(
     return [];
   }
 
-  const releases = parseReleasesFromHTML(html, category);
-  console.log(`Scraper: Parsed ${releases.length} releases for ${category}`);
+  // Primary: extract structured data from NUXT SSR payload
+  const nuxtReleases = parseReleasesFromNuxtData(html, category);
+  if (nuxtReleases) {
+    console.log(`Scraper: Parsed ${nuxtReleases.length} releases for ${category} (NUXT)`);
+    return nuxtReleases;
+  }
+
+  // Fallback: parse HTML cards with cheerio selectors
+  console.log(`Scraper: NUXT extraction failed for ${category}, falling back to HTML parsing`);
+  const releases = parseReleasesFromHTMLFallback(html, category);
+  console.log(`Scraper: Parsed ${releases.length} releases for ${category} (HTML fallback)`);
   return releases;
 }
 

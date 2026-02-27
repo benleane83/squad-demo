@@ -37,6 +37,14 @@
 - **Sort**: SQL handles date sort by default; score and title sort are applied in-memory after query. Fine for current dataset size.
 - **Metacritic URL structure (2025)**: Browse pages use `/browse/{category}/` — the old `/browse/{category}/all/date/` pattern returns "No Results Found" (200 OK with empty card grid). Game, movie, and TV all use `.c-finderProductCard` CSS class for product cards on their browse pages. Music (`/browse/music/`) is no longer a valid Metacritic category — it 301-redirects to `/browse/game/`. The scraper now detects cross-category redirects (comparing requested vs final URL path) and returns empty rather than mislabeling results. Music releases rely on seed data as fallback. **Fixed in Phase 11 — Scraper correctly handles all categories, 26 tests pass.**
 
+### NUXT-Based Scraper Rewrite (Phase 12)
+- **Primary extraction**: `parseReleasesFromNuxtData()` extracts structured release data from the `window.__NUXT__` SSR payload embedded in Metacritic HTML pages. Uses `new Function()` to evaluate the self-executing NUXT function, then navigates to `finder.items` via recursive key search (`findNestedKey`).
+- **Fallback preserved**: Old HTML card parsing renamed to `parseReleasesFromHTMLFallback()` — used automatically if NUXT extraction returns null (e.g. NUXT structure changes, no script tag found).
+- **Richer data from NUXT**: Unlike HTML scraping, NUXT data provides: description, genres (with names), platforms (with names), structured critic scores, and image CDN paths. HTML cards had `src=""` on images (client-side lazy loading), making thumbnails unreliable.
+- **Image CDN pattern**: `https://www.metacritic.com/a/img/catalog{item.image.bucketPath}` — verified working. Only constructed when `bucketPath` exists, else null.
+- **Category from URL, not data**: We use the category being scraped (from URL), not `item.type`, to avoid any mismatch if Metacritic's type field doesn't match our Category enum.
+- **No interface changes**: `ScrapedRelease` interface unchanged. Public API (`scrapeCategory`, `scrapeAllCategories`) signatures unchanged. 25/26 tests pass (1 pre-existing failure unrelated to scraper).
+
 ### Monorepo Scaffolding (Ripley Completed)
 - **Architecture**: npm workspaces monorepo with 3 packages: `client/`, `server/`, `shared/`
 - **Shared types**: `@metacritic-tracker/shared` — canonical domain types (Category, Release, UserProfile, UserReaction) in `shared/src/types.ts`
