@@ -20,6 +20,21 @@
 
 
 
+### Scraper + API (Phase 3 & 4 Complete)
+- **Scraper service**: `server/src/services/scraper.ts` — cheerio-based parser targeting Metacritic browse pages. Multiple CSS selector fallbacks for resilience. 2-second rate limit, polite UA. Returns empty array on failure (seed data covers dev needs).
+- **Scrape orchestrator**: `server/src/services/scrapeOrchestrator.ts` — `scrapeAll()` and `scrapeCategory()` functions that scrape and upsert into DB.
+- **Cron**: Optional daily cron at 6 AM via `ENABLE_CRON=true` env var. Disabled by default.
+- **API routes**: `server/src/routes/releases.ts` — full REST API:
+  - `GET /api/releases` — paginated list with category/genre/minScore/search/date/sort filters
+  - `GET /api/releases/radar` — Release Radar (recent + high score + genre filter)
+  - `GET /api/releases/:id` — single release (404 if missing)
+  - `GET /api/genres` — distinct genres
+  - `GET /api/categories` — categories with counts
+  - `POST /api/scrape` — on-demand scrape trigger (optional category body param)
+- **Error middleware**: Catches unhandled errors and returns JSON `{ error }` with 500 status.
+- **Cheerio type gotcha**: `cheerio.Element` is not exported in cheerio v1.0; use `ReturnType<typeof $>` for Cheerio selection types.
+- **Sort**: SQL handles date sort by default; score and title sort are applied in-memory after query. Fine for current dataset size.
+
 ### Monorepo Scaffolding (Ripley Completed)
 - **Architecture**: npm workspaces monorepo with 3 packages: `client/`, `server/`, `shared/`
 - **Shared types**: `@metacritic-tracker/shared` — canonical domain types (Category, Release, UserProfile, UserReaction) in `shared/src/types.ts`

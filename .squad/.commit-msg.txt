@@ -1,9 +1,0 @@
-Scribe: Orchestration logs, session log, merged decisions (Phase 2-5 completion)
-
-- Added orchestration logs for Kane (database + migrations) and Dallas (profile UI)
-- Added session log for Phase 2-5 parallel completion
-- Merged inbox decisions into decisions.md (deduplicated)
-- Updated Kane and Dallas history.md with cross-team integration notes
-- Cleaned up decision inbox
-
-Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>

@@ -11,7 +11,13 @@
 - Shared types (`@metacritic-tracker/shared`) already provide `UserProfile`, `Category`, `ReactionStatus`, `UserReaction` — imported directly, no local duplication.
 - Layout component (`client/src/components/Layout.tsx`) owns the nav bar with responsive hamburger menu. Dark theme: `bg-gray-900 text-white` base, nav is `bg-gray-950`.
 - Profile settings page at `/profile` (`client/src/pages/ProfilePage.tsx`) with card-based sections: streaming services, expandable genre prefs per category, score slider, reaction summary.
-- App shell (`client/src/App.tsx`) wraps everything in `ProfileProvider` → `Layout` → `Routes`. Placeholder components for Dashboard, Browse, Release Radar.
+- App shell (`client/src/App.tsx`) wraps everything in `ProfileProvider` → `Layout` → `Routes`. `/` redirects to `/browse`.
+- API client (`client/src/api/releases.ts`) provides typed fetch wrappers for `/api/releases`, `/api/genres`, `/api/categories`, `/api/scrape`, and `/api/releases/radar`. Uses native fetch.
+- BrowsePage (`client/src/pages/BrowsePage.tsx`): Full filter bar with debounced search, genre multi-select, min-score slider, sort dropdown, category tabs with counts, reaction filter. Responsive 3/2/1 grid with skeleton loading and empty state. URL params used for filter state. Load-more pagination.
+- ReleasePage (`client/src/pages/ReleasePage.tsx`): Detail view at `/release/:id` with large thumbnail, score badge, genres, platforms, summary, Metacritic link, back button, and full-mode ReactionButtons.
+- ReleaseCard (`client/src/components/ReleaseCard.tsx`): Card component with thumbnail, category/score badges, date, genres (first 3), hover scale effect, compact ReactionButtons. Click navigates to detail page.
+- ReactionButtons (`client/src/components/ReactionButtons.tsx`): Three-button toggle (👀 Interested, ✅ Watched, 🚫 Not Interested). Compact mode (emoji only) for cards, full mode (with labels) for detail. Uses `useReactions` hook. Click active reaction clears it.
+- Reaction filter on BrowsePage: client-side filtering by reaction status (Interested only, Watched only, Hide Not Interested).
 - Tailwind v4 via `@tailwindcss/vite` plugin — no tailwind.config file needed, just `@import "tailwindcss"` in index.css.
 
 ### Cross-Team Notes
