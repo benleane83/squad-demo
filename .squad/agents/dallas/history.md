@@ -20,8 +20,10 @@
 - Reaction filter on BrowsePage: client-side filtering by reaction status (Interested only, Watched only, Hide Not Interested).
 - Tailwind v4 via `@tailwindcss/vite` plugin — no tailwind.config file needed, just `@import "tailwindcss"` in index.css.
 
+- **API response unwrapping**: Server endpoints `/api/genres` and `/api/categories` return wrapped objects (`{ genres: [...] }` and `{ categories: {...} }`), not raw values. The `fetchGenres()` and `fetchCategories()` functions in `client/src/api/releases.ts` must unwrap these (e.g., `data.genres`, `data.categories`) before returning. Returning the raw `res.json()` caused the Browse page to crash because `.map()` was called on an object instead of an array. Always check the actual API response shape when wiring up new endpoints. **Fixed in Phase 11 — Browse page crash resolved, 25 tests pass.**
+
 ### Cross-Team Notes
-- **Kane (Backend)**: Database has 20 seeded releases across 4 categories (Games, Movies, TV, Music). Release data is available via query helpers in `server/src/db/queries.ts`.
+- **Kane (Backend)**: Database has 20 seeded releases across 4 categories (Games, Movies, TV, Music). Release data is available via query helpers in `server/src/db/queries.ts`. Scraper now correctly handles Metacritic URL changes and redirect detection; music category relies on seed data as Metacritic removed music browse.
 - **Integration Point**: `useReactions()` hook needs a backend endpoint GET `/api/reactions` to fetch server-side saved reactions, and POST `/api/reactions` to persist user reactions durably.
 
 
@@ -29,8 +31,8 @@
 ### Monorepo Scaffolding (Ripley Completed)
 - **Architecture**: npm workspaces monorepo with 3 packages: `client/`, `server/`, `shared/`
 - **Shared types**: `@metacritic-tracker/shared` — canonical domain types (Category, Release, UserProfile, UserReaction) in `shared/src/types.ts`
-- **Server**: Express 4 + better-sqlite3 + cheerio. Listens on PORT 3001.
-- **Dev environment**: `npm run dev` runs both client and server concurrently (client :5173, server :3001)
+- **Server**: Express 4 + better-sqlite3 + cheerio. Listens on PORT 3002.
+- **Dev environment**: `npm run dev` runs both client and server concurrently (client :5173, server :3002)
 - **API routing**: Server routes should use `/api/` prefix to match Vite proxy
 - **Ready for**: Endpoint implementation (GET /api/releases, POST /api/reactions, etc.)
 

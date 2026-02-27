@@ -15,7 +15,7 @@
 - **Seed script**: `cd server && npm run seed` populates 20 sample releases across all 4 categories.
 
 ### Cross-Team Notes
-- **Dallas (Frontend)**: Uses `useReactions()` hook to track per-release reaction state (status + updatedAt) in localStorage. This integrates with Kane's release data via release IDs.
+- **Dallas (Frontend)**: API response unwrapping issue fixed; Browse page no longer crashes on fetchGenres/fetchCategories. Dallas now correctly unwraps data.genres and data.categories before using. Dallas fixed 2 functions, 25 tests pass.
 - **Integration Point**: GET `/api/releases` endpoint should return full `releases` table; POST `/api/reactions` should accept `{ releaseId, status }` payload and update reactions context.
 
 
@@ -34,12 +34,13 @@
 - **Error middleware**: Catches unhandled errors and returns JSON `{ error }` with 500 status.
 - **Cheerio type gotcha**: `cheerio.Element` is not exported in cheerio v1.0; use `ReturnType<typeof $>` for Cheerio selection types.
 - **Sort**: SQL handles date sort by default; score and title sort are applied in-memory after query. Fine for current dataset size.
+- **Metacritic URL structure (2025)**: Browse pages use `/browse/{category}/` — the old `/browse/{category}/all/date/` pattern returns "No Results Found" (200 OK with empty card grid). Game, movie, and TV all use `.c-finderProductCard` CSS class for product cards on their browse pages. Music (`/browse/music/`) is no longer a valid Metacritic category — it 301-redirects to `/browse/game/`. The scraper now detects cross-category redirects (comparing requested vs final URL path) and returns empty rather than mislabeling results. Music releases rely on seed data as fallback. **Fixed in Phase 11 — Scraper correctly handles all categories, 26 tests pass.**
 
 ### Monorepo Scaffolding (Ripley Completed)
 - **Architecture**: npm workspaces monorepo with 3 packages: `client/`, `server/`, `shared/`
 - **Shared types**: `@metacritic-tracker/shared` — canonical domain types (Category, Release, UserProfile, UserReaction) in `shared/src/types.ts`
 - **Client**: React 19 + Vite 6 + Tailwind CSS v4 (`@tailwindcss/vite` plugin). Listens on :5173.
-- **Dev environment**: `npm run dev` runs both client and server concurrently (client :5173, server :3001)
-- **Vite proxy**: `/api` proxies to `http://localhost:3001` in dev mode
+- **Dev environment**: `npm run dev` runs both client and server concurrently (client :5173, server :3002)
+- **Vite proxy**: `/api` proxies to `http://localhost:3002` in dev mode
 - **Ready for**: Frontend routing, component architecture, form handling
 

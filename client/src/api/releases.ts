@@ -53,13 +53,15 @@ export async function fetchRadarReleases(params: RadarParams = {}): Promise<Rele
 export async function fetchGenres(): Promise<string[]> {
   const res = await fetch('/api/genres');
   if (!res.ok) throw new Error(`Failed to fetch genres: ${res.status}`);
-  return res.json();
+  const data = await res.json();
+  return data.genres;
 }
 
 export async function fetchCategories(): Promise<Record<string, number>> {
   const res = await fetch('/api/categories');
   if (!res.ok) throw new Error(`Failed to fetch categories: ${res.status}`);
-  return res.json();
+  const data = await res.json();
+  return data.categories;
 }
 
 export async function triggerScrape(category?: Category): Promise<{ message: string }> {

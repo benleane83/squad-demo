@@ -15,11 +15,15 @@ export interface ScrapedRelease {
 
 const BASE_URL = 'https://www.metacritic.com';
 
+// Metacritic browse pages use /browse/{category}/ (no suffix).
+// The old /browse/{category}/all/date/ paths return "No Results Found".
+// NOTE: /browse/music/ redirects to /browse/game/ on Metacritic (music browse
+// was removed). We detect cross-category redirects in fetchPage and return null.
 const CATEGORY_PATHS: Record<Category, string> = {
-  game: '/browse/game/all/date/',
-  movie: '/browse/movie/all/date/',
-  tv: '/browse/tv/all/date/',
-  music: '/browse/music/all/date/',
+  game: '/browse/game/',
+  movie: '/browse/movie/',
+  tv: '/browse/tv/',
+  music: '/browse/music/',
 };
 
 const USER_AGENT =
@@ -44,6 +48,21 @@ async function fetchPage(url: string): Promise<string | null> {
     if (!response.ok) {
       console.warn(`Scraper: HTTP ${response.status} for ${url}`);
       return null;
+    }
+
+    // Detect cross-category redirects (e.g. /browse/music/ → /browse/game/).
+    // If the final URL no longer matches the requested category path, the page
+    // content would belong to the wrong category so we bail out.
+    const finalUrl = response.url;
+    if (finalUrl && finalUrl !== url) {
+      const reqPath = new URL(url).pathname;
+      const finalPath = new URL(finalUrl).pathname;
+      if (reqPath !== finalPath) {
+        console.warn(
+          `Scraper: Redirect detected ${url} → ${finalUrl}. Skipping to avoid category mismatch.`,
+        );
+        return null;
+      }
     }
 
     return await response.text();

@@ -29,7 +29,7 @@ metacritic-tracker/
 npm install
 cd server && npm run seed   # populate sample data
 cd ..
-npm run dev                 # starts client on :5173 and server on :3001
+npm run dev                 # starts client on :5173 and server on :3002
 ```
 
 ## 🛠️ Tech Stack
@@ -68,7 +68,7 @@ npm run dev                 # starts client on :5173 and server on :3001
 
 | Command                  | Description                                    |
 | ------------------------ | ---------------------------------------------- |
-| `npm run dev`            | Start client (Vite :5173) and server (:3001)   |
+| `npm run dev`            | Start client (Vite :5173) and server (:3002)   |
 | `npm run build`          | Build all packages (shared → server → client)  |
 | `npm run lint`           | Type-check all packages with `tsc --noEmit`    |
 | `npm test`               | Run all tests (client + server)                |
