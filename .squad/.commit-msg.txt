@@ -1,6 +1,9 @@
-chore(squad): log scaffolding session
+Scribe: Orchestration logs, session log, merged decisions (Phase 2-5 completion)
 
-- Orchestration log: Ripley task completed (monorepo scaffolded)
-- Session log: Scaffolding session recorded
-- Decisions: Merged monorepo structure & tooling decision
-- Cross-agent: Updated Kane and Dallas history with scaffolding learnings
+- Added orchestration logs for Kane (database + migrations) and Dallas (profile UI)
+- Added session log for Phase 2-5 parallel completion
+- Merged inbox decisions into decisions.md (deduplicated)
+- Updated Kane and Dallas history.md with cross-team integration notes
+- Cleaned up decision inbox
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
