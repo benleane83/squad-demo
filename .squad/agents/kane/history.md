@@ -10,9 +10,9 @@
 - **Migration system**: SQL files in `server/src/db/migrations/` run in alphabetical order, tracked by `_migrations` table. WAL mode enabled for concurrent reads.
 - **JSON-in-TEXT columns**: `genres` and `platforms` are stored as JSON arrays in TEXT columns. Queried via `LIKE '%"genre"%'` pattern.
 - **Upsert by URL**: `upsertRelease()` uses `ON CONFLICT(metacritic_url)` so re-scraping the same page updates existing rows.
-- **Key files**: `server/src/db/index.ts` (init), `server/src/db/queries.ts` (helpers), `server/src/db/migrations/001_releases.sql` (schema), `server/src/db/seed.ts` (sample data).
+- **Key files**: `server/src/db/index.ts` (init), `server/src/db/queries.ts` (helpers), `server/src/db/migrations/001_releases.sql` (schema).
 - **DB location**: `server/data/metacritic.db` — gitignored. Directory created automatically on init.
-- **Seed script**: `cd server && npm run seed` populates 20 sample releases across all 4 categories.
+- **Seed data removed**: `server/src/db/seed.ts` gutted — no longer contains sample releases. The `npm run seed` script now prints a message pointing to `/api/scrape`. DB is populated exclusively via scraping (POST `/api/scrape` or cron). Music category returns empty since Metacritic removed the browse page.
 
 ### Cross-Team Notes
 - **Dallas (Frontend)**: API response unwrapping issue fixed; Browse page no longer crashes on fetchGenres/fetchCategories. Dallas now correctly unwraps data.genres and data.categories before using. Dallas fixed 2 functions, 25 tests pass.

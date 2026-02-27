@@ -6,7 +6,7 @@
     "dev": "nodemon",
     "build": "tsc",
     "start": "node dist/index.js",
-    "seed": "tsx src/db/seed.ts",
+    "seed": "echo 'Seed data removed — use POST /api/scrape to populate releases'",
     "test": "vitest run"
   },
   "dependencies": {

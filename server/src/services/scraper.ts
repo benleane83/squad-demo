@@ -23,7 +23,7 @@ const IMAGE_CDN_BASE = 'https://www.metacritic.com/a/img/catalog';
 // this year's releases, and "new" sorts by newest first.
 // NOTE: /browse/music/... still redirects to /browse/game/ on Metacritic (music
 // browse was removed). We detect cross-category redirects in fetchPage and
-// return null so music relies on seed data.
+// return null so music category returns empty results.
 const CATEGORY_PATHS: Record<Category, string> = {
   game: '/browse/game/all/all/current-year/new/?page=1',
   movie: '/browse/movie/all/all/current-year/new/?page=1',
