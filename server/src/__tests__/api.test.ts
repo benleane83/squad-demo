@@ -170,12 +170,12 @@ describe('GET /api/categories', () => {
   it('returns categories with counts', async () => {
     const res = await request(app).get('/api/categories');
     expect(res.status).toBe(200);
-    expect(res.body).toHaveProperty('categories');
-    expect(Array.isArray(res.body.categories)).toBe(true);
+    expect(typeof res.body).toBe('object');
+    expect(Array.isArray(res.body)).toBe(false);
 
-    for (const cat of res.body.categories) {
-      expect(cat).toHaveProperty('category');
-      expect(cat).toHaveProperty('count');
+    for (const [key, value] of Object.entries(res.body)) {
+      expect(typeof key).toBe('string');
+      expect(typeof value).toBe('number');
     }
   });
 });

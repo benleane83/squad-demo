@@ -11,6 +11,14 @@ import { scrapeAll, scrapeCategory } from '../services/scrapeOrchestrator.js';
 
 const router = Router();
 
+function transformRelease(row: Record<string, unknown>): Record<string, unknown> {
+  return {
+    ...row,
+    genres: typeof row.genres === 'string' ? JSON.parse(row.genres) : (row.genres ?? []),
+    platforms: typeof row.platforms === 'string' ? JSON.parse(row.platforms) : (row.platforms ?? []),
+  };
+}
+
 function countReleases(filters: Record<string, unknown>): number {
   // Re-use getAllReleases with a high limit to get total count.
   // A dedicated COUNT query would be more efficient at scale, but
@@ -55,6 +63,8 @@ router.get('/releases', (req, res) => {
   const sortField = (sort as string) || 'date';
   const sortOrder = ((order as string) || 'desc').toLowerCase();
 
+  releases = releases.map(transformRelease);
+
   if (sortField === 'score') {
     releases.sort((a, b) => {
       const sa = (a.score as number) ?? -1;
@@ -85,6 +95,8 @@ router.get('/releases/radar', (req, res) => {
 
   let results = getRadarReleases(genreList, min, d) as Record<string, unknown>[];
 
+  results = results.map(transformRelease);
+
   if (category) {
     results = results.filter((r) => r.category === category);
   }
@@ -106,7 +118,7 @@ router.get('/releases/:id', (req, res) => {
     return;
   }
 
-  res.json({ release });
+  res.json({ release: transformRelease(release as Record<string, unknown>) });
 });
 
 // GET /api/genres — distinct genres
@@ -117,8 +129,12 @@ router.get('/genres', (_req, res) => {
 
 // GET /api/categories — categories with counts
 router.get('/categories', (_req, res) => {
-  const categories = getDistinctCategories();
-  res.json({ categories });
+  const rows = getDistinctCategories();
+  const categories: Record<string, number> = {};
+  for (const row of rows) {
+    categories[row.category] = row.count;
+  }
+  res.json(categories);
 });
 
 // POST /api/scrape — trigger on-demand scrape
