@@ -15,15 +15,19 @@ export interface ScrapedRelease {
 
 const BASE_URL = 'https://www.metacritic.com';
 
-// Metacritic browse pages use /browse/{category}/ (no suffix).
-// The old /browse/{category}/all/date/ paths return "No Results Found".
-// NOTE: /browse/music/ redirects to /browse/game/ on Metacritic (music browse
-// was removed). We detect cross-category redirects in fetchPage and return null.
+// Metacritic browse pages require the full path:
+//   /browse/{category}/all/all/current-year/new/?page=1
+// The short /browse/{category}/ pattern returns no results (empty card grid).
+// The "all/all" segments are genre/platform filters, "current-year" scopes to
+// this year's releases, and "new" sorts by newest first.
+// NOTE: /browse/music/... still redirects to /browse/game/ on Metacritic (music
+// browse was removed). We detect cross-category redirects in fetchPage and
+// return null so music relies on seed data.
 const CATEGORY_PATHS: Record<Category, string> = {
-  game: '/browse/game/',
-  movie: '/browse/movie/',
-  tv: '/browse/tv/',
-  music: '/browse/music/',
+  game: '/browse/game/all/all/current-year/new/?page=1',
+  movie: '/browse/movie/all/all/current-year/new/?page=1',
+  tv: '/browse/tv/all/all/current-year/new/?page=1',
+  music: '/browse/music/all/all/current-year/new/?page=1',
 };
 
 const USER_AGENT =

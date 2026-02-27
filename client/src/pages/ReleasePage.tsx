@@ -101,7 +101,7 @@ export default function ReleasePage() {
             <h1 className="text-3xl font-bold text-gray-100">{release.title}</h1>
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center rounded-full bg-gray-700 px-3 py-1 text-sm font-medium text-gray-300">
-                {categoryIcons[release.category]} {release.category.charAt(0).toUpperCase() + release.category.slice(1)}
+                {categoryIcons[release.category]} {release.category ? release.category.charAt(0).toUpperCase() + release.category.slice(1) : 'Unknown'}
               </span>
               <span className={`inline-flex items-center rounded-full px-4 py-1 text-lg font-bold ${scoreBadgeClass(release.score)}`}>
                 {release.score !== null ? release.score : '—'}

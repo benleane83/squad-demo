@@ -33,6 +33,7 @@
   - `POST /api/scrape` — on-demand scrape trigger (optional category body param)
 - **Error middleware**: Catches unhandled errors and returns JSON `{ error }` with 500 status.
 - **Cheerio type gotcha**: `cheerio.Element` is not exported in cheerio v1.0; use `ReturnType<typeof $>` for Cheerio selection types.
+- **Metacritic URL pattern (2025 fix)**: The short `/browse/{category}/` path returns no results for game/tv/movie. The working pattern is `/browse/{category}/all/all/current-year/new/?page=1`. The `all/all` segments are genre/platform filters, `current-year` scopes to this year, `new` sorts newest-first. Music still redirects to game. Verified movie URL returns 200 OK with 288 `.c-finderProductCard` cards.
 - **Sort**: SQL handles date sort by default; score and title sort are applied in-memory after query. Fine for current dataset size.
 - **Metacritic URL structure (2025)**: Browse pages use `/browse/{category}/` — the old `/browse/{category}/all/date/` pattern returns "No Results Found" (200 OK with empty card grid). Game, movie, and TV all use `.c-finderProductCard` CSS class for product cards on their browse pages. Music (`/browse/music/`) is no longer a valid Metacritic category — it 301-redirects to `/browse/game/`. The scraper now detects cross-category redirects (comparing requested vs final URL path) and returns empty rather than mislabeling results. Music releases rely on seed data as fallback. **Fixed in Phase 11 — Scraper correctly handles all categories, 26 tests pass.**
 

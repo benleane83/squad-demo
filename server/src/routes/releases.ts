@@ -14,6 +14,11 @@ const router = Router();
 function transformRelease(row: Record<string, unknown>): Record<string, unknown> {
   return {
     ...row,
+    releaseDate: row.release_date,
+    metacriticUrl: row.metacritic_url,
+    thumbnailUrl: row.thumbnail_url,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
     genres: typeof row.genres === 'string' ? JSON.parse(row.genres) : (row.genres ?? []),
     platforms: typeof row.platforms === 'string' ? JSON.parse(row.platforms) : (row.platforms ?? []),
   };
@@ -134,7 +139,7 @@ router.get('/categories', (_req, res) => {
   for (const row of rows) {
     categories[row.category] = row.count;
   }
-  res.json(categories);
+  res.json({ categories });
 });
 
 // POST /api/scrape — trigger on-demand scrape
