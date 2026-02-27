@@ -1,0 +1,21 @@
+# Squad: ignore generated logs
+.squad/orchestration-log/
+.squad/log/
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment
+.env
+
+# SQLite database files
+server/data/*.db
+server/data/*.db-wal
+server/data/*.db-shm
+
+# OS
+.DS_Store
+Thumbs.db
