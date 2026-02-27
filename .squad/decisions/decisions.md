@@ -63,3 +63,56 @@ Built the user profile system and preferences UI for the Metacritic Tracker.
 3. **Layout component owns the nav** — all routes render inside `<Layout>` which provides the nav bar and max-width container. Pages don't need to worry about shell chrome.
 4. **Shared types imported directly** — no local type duplication; `UserProfile`, `Category`, `ReactionStatus` all come from `@metacritic-tracker/shared`.
 5. **Expandable genre sections** — genres are grouped by category with toggle-to-expand so the page isn't overwhelming. Each category shows a "N selected" badge.
+
+## Decision: Radar badge uses localStorage + custom DOM event
+
+**By:** Dallas (Frontend Dev)
+**Date:** 2025-01-20
+**Status:** Implemented
+
+### Context
+Phase 8 — Release Radar Dashboard
+
+### Decision
+
+The radar notification badge (unseen-releases dot on the nav) uses:
+- `localStorage` key `metacritic-tracker-radar-last-viewed` to persist the last-viewed timestamp across sessions
+- A custom DOM event (`radar-viewed`) to let the Layout component clear its badge immediately when RadarPage mounts, without needing a shared React context
+
+### Rationale
+
+A full RadarContext was considered but would add provider nesting and force all components under it to re-render on radar state changes. Since only the Layout (badge) and RadarPage (mark viewed) need to communicate, and they're already mounted simultaneously, a lightweight custom event is simpler and avoids extra context plumbing.
+
+### Impact
+
+- If a future feature needs radar state in more places, consider promoting to a context
+- The `useRadarBadge` hook fires a fetch on mount in Layout — acceptable since radar data is small, but could be optimized with caching if release count grows significantly
+- Home route changed from `/browse` to `/dashboard` — all nav links and redirects updated accordingly
+
+## Decision: Test Infrastructure Choices
+
+**Author:** Lambert (Tester)  
+**Date:** 2025-07-17  
+**Status:** Implemented
+
+### Context
+Phase 9 required full-stack test infrastructure for the Metacritic Tracker.
+
+### Decisions
+
+1. **Vitest** for both server and client (consistent tooling, fast, native ESM support, works with Vite).
+2. **In-memory SQLite** for backend tests — uses `vi.mock('../db/index')` to inject a `:memory:` database. This keeps tests isolated from seed/production data and runs fast with no file cleanup needed.
+3. **supertest** for API integration tests — tests Express routes without starting the HTTP server.
+4. **@testing-library/react + jsdom** for frontend component tests — standard React testing approach.
+5. **Root test script** targets only `client` and `server` workspaces (`-w client -w server`) since `shared` has no tests.
+
+### Test Coverage
+- **Backend:** 26 tests (16 DB unit tests + 10 API integration tests)
+- **Frontend:** 25 tests (4 ProfileContext + 5 useReactions + 11 ReleaseCard + 5 ReactionButtons)
+- **Total:** 51 tests, all passing
+
+### Impact
+- All test files live in `__tests__/` directories alongside source code
+- Test environment uses Vitest config with jsdom for frontend
+- Backend tests inject mocked in-memory database automatically
+- CI/CD pipelines can run `npm test` for full suite

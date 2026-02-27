@@ -34,3 +34,10 @@
 - **API routing**: Server routes should use `/api/` prefix to match Vite proxy
 - **Ready for**: Endpoint implementation (GET /api/releases, POST /api/reactions, etc.)
 
+### Phase 8: Release Radar Dashboard
+- **RadarPage** (`client/src/pages/RadarPage.tsx`): Fetches `/api/releases/radar` with user profile prefs (flattened genres, minScore, days=7). Groups results by category in horizontal-scroll sections. Inline score threshold slider with 300ms debounced re-fetch. Empty state links to /profile.
+- **DashboardPage** (`client/src/pages/DashboardPage.tsx`): Landing overview at `/dashboard` with radar count preview card, reaction summary counts, Recently Watched (last 5), and Interested list (up to 10). Fetches all releases and cross-references with localStorage reactions.
+- **Radar badge** (`client/src/hooks/useRadarBadge.ts`): `useRadarBadge` hook fetches radar data and compares `createdAt` against `metacritic-tracker-radar-last-viewed` localStorage timestamp. Layout shows indigo dot on "Release Radar" nav link when unseen items exist. `markRadarViewed()` exported for RadarPage to call on mount; dispatches custom event so Layout clears badge immediately.
+- **API update** (`client/src/api/releases.ts`): Added `RadarParams` interface with `genres`, `minScore`, `days`, `category` fields, replacing generic `ReleasesParams` on `fetchRadarReleases`.
+- **Routing**: `/` now redirects to `/dashboard` instead of `/browse`. Dashboard nav link updated to `/dashboard` for proper active state. Placeholder route for `/radar` replaced with real component.
+
